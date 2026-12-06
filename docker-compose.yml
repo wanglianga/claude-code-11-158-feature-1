@@ -1,0 +1,18 @@
+services:
+  newsroom:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: newsroom-desk:local
+    ports:
+      - "8000:8000"
+    environment:
+      NEWSROOM_DB: /data/newsroom.db
+      # 如需从浏览器直连非代理方式调试，可放开：
+      # CORS_ORIGINS: "*"
+    volumes:
+      - newsroom-data:/data
+    restart: unless-stopped
+
+volumes:
+  newsroom-data:
