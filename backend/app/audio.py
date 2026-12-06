@@ -8,9 +8,15 @@ import wave
 
 
 def _tone_wav(duration_sec: float = 4.0, freq: float = 523.25, rate: int = 22050) -> bytes:
-    """Short beep pattern used only to prove the local source path is wired."""
+    """Short beep pattern used only to prove the local source path is wired.
+
+    The duration is the *honest* material duration: ad materials are fixed
+    whole-second contract lengths (e.g. 30s); callers must not shorten the
+    audio to fake a completed audition. Different ``freq`` makes each
+    material's local simulation source distinguishable by ear and by hash.
+    """
     frames = bytearray()
-    total = int(rate * duration_sec)
+    total = int(round(rate * duration_sec))
     for i in range(total):
         t = i / rate
         # 0.35s tone, 0.15s gap, repeated; amplitude kept low
@@ -27,6 +33,11 @@ def _tone_wav(duration_sec: float = 4.0, freq: float = 523.25, rate: int = 22050
         w.setframerate(rate)
         w.writeframes(bytes(frames))
     return buf.getvalue()
+
+
+def tone_wav(duration_sec: float, freq: float = 523.25) -> bytes:
+    """Parameterised local simulation WAV for ad materials."""
+    return _tone_wav(duration_sec=duration_sec, freq=freq)
 
 
 TONE_WAV = _tone_wav()

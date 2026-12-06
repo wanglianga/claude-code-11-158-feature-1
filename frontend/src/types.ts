@@ -1,4 +1,6 @@
-export type Role = "producer" | "reporter" | "host" | "director";
+import type { AdsState } from "./ads-types";
+
+export type Role = "producer" | "reporter" | "host" | "director" | "sales" | "reviewer" | "verifier";
 
 export interface User {
   id: string;
@@ -214,4 +216,5 @@ export interface AppState {
   approvals: Approval[];
   recovery: Recovery;
   elapsed_live_sec: number | null;
+  ads?: AdsState;
 }

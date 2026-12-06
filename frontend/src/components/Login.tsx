@@ -3,10 +3,13 @@ import { api } from "../api";
 import type { User } from "../types";
 
 const ROLE_HINT: Record<string, string> = {
-  producer: "编排串联单、批准恢复方案、退回稿件",
+  producer: "编排串联单/广告块、批准恢复方案、超时撤广告、退回稿件",
   reporter: "提交稿件、标记音源就绪、查看退回意见",
-  host: "确认提纲、压缩后重新确认提纲",
-  director: "开始/结束播出、暂停时钟、记录实际",
+  host: "确认提纲、压缩后重新确认提纲；可参与广告最终试听",
+  director: "开始/结束播出、暂停时钟、广告临播解析与逐条试听、记录实际",
+  sales: "销售合同与缺口、提议广告位置、客户同意的补播协商",
+  reviewer: "素材合规审看签名、确认客户签认、换稿停旧、素材改名核对",
+  verifier: "客户核单：按合同完整性规则裁定待核、核对履约金额与补播谱系",
 };
 
 export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
@@ -22,9 +25,9 @@ export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
   return (
     <div className="login card">
       <div className="login-head">
-        <h1>广播直播编务协作台</h1>
-        <p>午间新闻 12:00 档 · 12:12 整点联播硬点前收口</p>
-        <p className="muted">选择演示身份进入。本应用不连接真实电台设备，音源为本地模拟。</p>
+        <h1>广播直播编务协作台 · 广告履约核单</h1>
+        <p>午间新闻 12:00 档 · 12:12 硬点恢复 ＋ 次日广告承诺 / 审看 / 编排 / 试听 / 核单</p>
+        <p className="muted">选择演示身份进入。本应用不连接真实电台设备，音源为本地按合同时长生成的模拟提示音。</p>
       </div>
       {err && <div className="login-error">{err}</div>}
       <div className="login-grid">

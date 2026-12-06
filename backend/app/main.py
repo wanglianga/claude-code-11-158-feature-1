@@ -16,6 +16,7 @@ from .db import (
     HARD_POINT_SEC, PROGRAM_ID, add_todo, bump_version, clock_now, connect, init_db,
     log_event, set_clock, write_tx,
 )
+from .ads import ads_router, build_ads_state, init_ads
 from .models import (
     ApproveIn, AudioIn, ClockAdvanceIn, ClockPauseIn, ManualPlanIn, OutlineIn, OverrideIn, ReorderIn,
     ReturnIn, ScriptIn, StartIn, StopIn, TodoIn, current_user, require, ROLE_LABEL,
@@ -31,12 +32,13 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         init_db()
+        init_ads()
         yield
 
     app = FastAPI(
         title="广播直播编务协作台",
-        description="串联单、稿件、提纲、导播播出与硬点恢复建议。",
-        version="1.0.0",
+        description="串联单、稿件、提纲、导播播出、硬点恢复建议，以及广告承诺/素材审看/编排/试听/核单。",
+        version="1.1.0",
         lifespan=lifespan,
     )
     app.add_middleware(
@@ -45,6 +47,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         allow_methods=["*"],
     )
+    app.include_router(ads_router)
 
     # ---------------------------------------------------------------- helpers
     def program_state(conn) -> dict:
@@ -165,6 +168,7 @@ def create_app() -> FastAPI:
             "approvals": list_approvals(conn),
             "recovery": rec,
             "elapsed_live_sec": (p["now_sec"] - cur_start) if cur_start else None,
+            "ads": build_ads_state(conn, user),
         }
 
     def refresh_auto_todos(conn, now: float, actor):

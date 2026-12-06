@@ -10,8 +10,9 @@ import DirectorDesk from "./components/DirectorDesk";
 import Rundown from "./components/Rundown";
 import FactsPanel from "./components/FactsPanel";
 import Handover from "./components/Handover";
+import AdsDesk from "./components/ads/AdsDesk";
 
-type Tab = "rundown" | "producer" | "reporter" | "host" | "director" | "facts" | "handover";
+type Tab = "rundown" | "producer" | "reporter" | "host" | "director" | "ads" | "facts" | "handover";
 
 interface Toast {
   id: number;
@@ -24,6 +25,10 @@ const ROLE_TABS: Record<string, Tab[]> = {
   reporter: ["reporter"],
   host: ["host"],
   director: ["director"],
+  // 广告三角色的专属入口就是统一的「广告履约」页（下方统一追加）
+  sales: [],
+  reviewer: [],
+  verifier: [],
 };
 
 const TAB_LABEL: Record<Tab, string> = {
@@ -32,6 +37,7 @@ const TAB_LABEL: Record<Tab, string> = {
   reporter: "记者稿件",
   host: "主持提纲",
   director: "导播控制",
+  ads: "广告履约",
   facts: "播出记录",
   handover: "交班待办",
 };
@@ -63,8 +69,7 @@ export default function App() {
       .then((s) => {
         if (cancelled) return;
         setState(s);
-        const first = ROLE_TABS[s.user.role];
-        setTab(first ? first[0] : "rundown");
+        setTab(ROLE_TABS[s.user.role]?.[0] ?? "ads");
       })
       .catch((e: ApiError) => {
         if (cancelled) return;
@@ -136,7 +141,7 @@ export default function App() {
     );
   }
 
-  const tabs: Tab[] = ["rundown", ...(ROLE_TABS[state.user.role] ?? []), "facts", "handover"];
+  const tabs: Tab[] = ["rundown", ...(ROLE_TABS[state.user.role] ?? []), "ads", "facts", "handover"];
 
   return (
     <div className="app">
@@ -177,6 +182,7 @@ export default function App() {
             {TAB_LABEL[t]}
             {t === "handover" && openTodos(state) > 0 && <span className="badge">{openTodos(state)}</span>}
             {t === "director" && state.recovery.unrecoverable && <span className="badge warn">!</span>}
+            {t === "ads" && adsAlertCount(state) > 0 && <span className="badge warn">{adsAlertCount(state)}</span>}
           </button>
         ))}
       </nav>
@@ -187,6 +193,7 @@ export default function App() {
         {tab === "reporter" && <ReporterDesk state={state} run={run} />}
         {tab === "host" && <HostDesk state={state} run={run} />}
         {tab === "director" && <DirectorDesk state={state} run={run} />}
+        {tab === "ads" && <AdsDesk state={state} run={run} />}
         {tab === "facts" && <FactsPanel state={state} />}
         {tab === "handover" && <Handover state={state} run={run} />}
       </main>
@@ -204,6 +211,12 @@ export default function App() {
 
 function openTodos(s: AppState) {
   return s.todos.filter((t) => t.status === "open").length;
+}
+
+function adsAlertCount(s: AppState) {
+  const a = s.ads?.summary;
+  if (!a) return 0;
+  return a.pending_verify_count + a.adjacency_violation_count + a.open_makeup_count;
 }
 
 function fmtDur(sec: number | null) {

@@ -14,6 +14,9 @@ ROLE_LABEL = {
     "reporter": "记者",
     "host": "主持人",
     "director": "导播",
+    "sales": "销售",
+    "reviewer": "素材审看员",
+    "verifier": "客户核单员",
 }
 
 

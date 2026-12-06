@@ -18,7 +18,7 @@ PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('producer','reporter','host','director')),
+  role TEXT NOT NULL CHECK (role IN ('producer','reporter','host','director','sales','reviewer','verifier')),
   title TEXT NOT NULL,
   token TEXT NOT NULL UNIQUE
 );
@@ -217,8 +217,12 @@ USERS = [
     ("rep-1", "陈默", "reporter", "记者", "rep1-token"),
     ("rep-2", "苏远", "reporter", "记者", "rep2-token"),
     ("host-1", "林岚", "host", "主持人", "host-token"),
-    ("dir-1", "赵野", "director", "导播", "dir1-token"),
+    ("dir-1", "赵野", "director", "导播 / 临播试听", "dir1-token"),
     ("dir-2", "韩松", "director", "导播", "dir2-token"),
+    ("sales-1", "高帆", "sales", "销售经理 / 合同与位置提议", "sales-token"),
+    ("sales-2", "麦琪", "sales", "销售专员（并发占权益演示）", "sales2-token"),
+    ("review-1", "顾审", "reviewer", "素材审看员 / 合规与客户签认", "review-token"),
+    ("verify-1", "秦岚", "verifier", "客户核单员 / 完整性确认", "verify-token"),
 ]
 
 
